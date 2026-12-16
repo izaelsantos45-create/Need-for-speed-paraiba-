@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Street Tuning 3D v2 - NFS Mobile</title>
+  <title>Street Tuning 3D v3 - NFS Mobile</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; }
     body { overflow: hidden; background: #05050a; color: #fff; touch-action: none; }
@@ -12,9 +12,9 @@
     /* Barra superior */
     .top-bar {
       position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -23,26 +23,26 @@
       gap: 6px;
     }
     .badge {
-      background: rgba(10, 12, 22, 0.8);
+      background: rgba(10, 12, 22, 0.82);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(0, 240, 255, 0.35);
-      padding: 8px 11px;
+      padding: 7px 10px;
       border-radius: 10px;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
       color: #00f0ff;
       pointer-events: auto;
       white-space: nowrap;
     }
-    .actions { display: flex; gap: 6px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; }
+    .actions { display: flex; gap: 5px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; }
     .btn-top {
       background: rgba(15, 18, 30, 0.86);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.2);
       color: #fff;
-      padding: 8px 10px;
+      padding: 7px 9px;
       border-radius: 10px;
       font-size: 11px;
       font-weight: 700;
@@ -59,8 +59,12 @@
       color: #ffe066;
       box-shadow: 0 0 12px rgba(255, 204, 0, 0.35);
     }
+    .btn-top.snd-on {
+      border-color: #00f0ff;
+      color: #00f0ff;
+    }
 
-    /* Painel com Abas (Garagem / Cidades / Tunagem) */
+    /* Painel com Abas */
     .panel {
       position: fixed;
       bottom: 12px;
@@ -105,11 +109,7 @@
       background: rgba(0, 240, 255, 0.08);
     }
 
-    .tab-content {
-      padding: 14px;
-      overflow-y: auto;
-      display: none;
-    }
+    .tab-content { padding: 14px; overflow-y: auto; display: none; }
     .tab-content.active { display: block; }
 
     .section { margin-bottom: 12px; }
@@ -126,7 +126,6 @@
     }
     .btn-group-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .btn-group-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .btn-group-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .opt-btn {
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -169,7 +168,6 @@
     }
     .drive-hud.active { display: block; }
 
-    /* Efeito de linhas de hipervelocidade */
     .warp-overlay {
       position: fixed;
       inset: 0;
@@ -179,17 +177,48 @@
       transition: opacity 0.15s linear;
     }
 
+    /* Toast de Raspão / Colisão */
+    .hud-toast {
+      position: fixed;
+      top: 118px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      background: rgba(8, 12, 24, 0.85);
+      border: 1px solid #00f0ff;
+      color: #00f0ff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .hud-toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+    .hud-toast.crash { border-color: #ff2255; color: #ff5577; }
+
     .speed-box {
       position: fixed;
-      top: 58px;
-      right: 14px;
-      background: rgba(8, 10, 18, 0.76);
+      top: 56px;
+      right: 12px;
+      background: rgba(8, 10, 18, 0.78);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 12px;
-      padding: 8px 14px;
+      padding: 8px 13px;
       text-align: right;
-      min-width: 138px;
+      min-width: 146px;
+    }
+    .speed-top-row { display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; }
+    .gear-badge {
+      font-size: 13px;
+      font-weight: 900;
+      color: #00f0ff;
+      background: rgba(0, 240, 255, 0.15);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      padding: 2px 6px;
+      border-radius: 6px;
     }
     .speed-val { font-size: 30px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; }
     .speed-unit { font-size: 10px; letter-spacing: 1px; color: #8c96b2; margin-top: 2px; }
@@ -294,9 +323,10 @@
   <div class="top-bar">
     <div id="cityBadge" class="badge">Tóquio Neon</div>
     <div class="actions">
-      <button id="btnInfTop" class="btn-top">∞ Vel: OFF</button>
+      <button id="btnSound" class="btn-top snd-on">🔊 Som</button>
+      <button id="btnInfTop" class="btn-top">∞ Vel</button>
       <button id="btnCam" class="btn-top" style="display:none">Câmera</button>
-      <button id="btnDrive" class="btn-top">Modo Pista</button>
+      <button id="btnDrive" class="btn-top">Pista</button>
       <button id="btnMenu" class="btn-top active">Menu</button>
     </div>
   </div>
@@ -304,9 +334,13 @@
   <!-- HUD de Direção (Modo Pista) -->
   <div id="driveHud" class="drive-hud">
     <div id="warpOverlay" class="warp-overlay"></div>
+    <div id="hudToast" class="hud-toast">RASPÃO! +NITRO</div>
     <div class="speed-box">
-      <div id="speedVal" class="speed-val">0</div>
-      <div id="speedUnit" class="speed-unit">KM/H • NITRO</div>
+      <div class="speed-top-row">
+        <span id="gearBadge" class="gear-badge">1ª</span>
+        <div id="speedVal" class="speed-val">0</div>
+      </div>
+      <div class="speed-unit">KM/H • NITRO</div>
       <div id="machBadge" class="mach-badge">⚡ VELOCIDADE INFINITA</div>
       <div class="nos-bar-bg"><div id="nosFill" class="nos-bar-fill"></div></div>
     </div>
@@ -362,7 +396,7 @@
       </div>
     </div>
 
-    <!-- ABA 2: CIDADES, PISTAS E VELOCIDADE -->
+    <!-- ABA 2: CIDADES, PISTAS, TRÁFEGO E VELOCIDADE -->
     <div id="tabCidades" class="tab-content">
       <div class="section">
         <div class="label-row"><span>Cidade / Cenário</span><span id="citySub">Chuva & Neon</span></div>
@@ -381,6 +415,11 @@
           <button class="opt-btn" data-track="avenida">2 Faixas</button>
           <button class="opt-btn" data-track="tunel">Túnel Neon</button>
         </div>
+      </div>
+
+      <div class="section">
+        <div class="label-row"><span>Tráfego na Pista</span><span id="trafficDesc">Ativado</span></div>
+        <button id="btnTrafficPanel" class="opt-btn selected" style="width:100%">🚗 Tráfego: LIGADO (Raspão recarrega Nitro)</button>
       </div>
 
       <div class="section">
@@ -467,6 +506,8 @@
       carId: 'jdm',
       city: 'tokyo',
       track: 'expressa',
+      trafficOn: true,
+      soundOn: true,
       infiniteSpeed: false,
       modelRotY: 0,
       paintColor: '#ff003c',
@@ -481,11 +522,238 @@
     const config = Object.assign(
       {},
       defaultConfig,
-      JSON.parse(localStorage.getItem('nfs_tuning_v4') || '{}')
+      JSON.parse(localStorage.getItem('nfs_tuning_v5') || '{}')
     );
 
-    const salvarConfig = () => localStorage.setItem('nfs_tuning_v4', JSON.stringify(config));
+    const salvarConfig = () => localStorage.setItem('nfs_tuning_v5', JSON.stringify(config));
 
+    // ==========================================
+    // 2. MOTOR DE ÁUDIO SINTETIZADO (WEB AUDIO API)
+    // Motor + Turbo Blow-off + Nitro + Drift + Impacto
+    // ==========================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.ready = false;
+        this.masterGain = null;
+        this.engOsc1 = null;
+        this.engOsc2 = null;
+        this.engFilter = null;
+        this.engGain = null;
+        this.turboOsc = null;
+        this.turboGain = null;
+        this.nosFilter = null;
+        this.nosGain = null;
+        this.driftFilter = null;
+        this.driftGain = null;
+        this.noiseBuffer = null;
+      }
+
+      init() {
+        if (this.ready) {
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = config.soundOn ? 0.35 : 0;
+        this.masterGain.connect(this.ctx.destination);
+
+        // Buffer de ruído branco reutilizável (Nitro, Drift, Turbo, Impacto)
+        const bufSize = this.ctx.sampleRate * 2;
+        this.noiseBuffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const data = this.noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+
+        // Motor (2 osciladores para timbre grave + esportivo)
+        this.engOsc1 = this.ctx.createOscillator();
+        this.engOsc2 = this.ctx.createOscillator();
+        this.engOsc1.type = 'sawtooth';
+        this.engOsc2.type = 'triangle';
+        this.engOsc1.frequency.value = 55;
+        this.engOsc2.frequency.value = 110;
+
+        this.engFilter = this.ctx.createBiquadFilter();
+        this.engFilter.type = 'lowpass';
+        this.engFilter.frequency.value = 260;
+        this.engFilter.Q.value = 3.2;
+
+        this.engGain = this.ctx.createGain();
+        this.engGain.gain.value = 0;
+
+        this.engOsc1.connect(this.engFilter);
+        this.engOsc2.connect(this.engFilter);
+        this.engFilter.connect(this.engGain);
+        this.engGain.connect(this.masterGain);
+        this.engOsc1.start();
+        this.engOsc2.start();
+
+        // Assobio contínuo do Turbo (Spool)
+        this.turboOsc = this.ctx.createOscillator();
+        this.turboOsc.type = 'sine';
+        this.turboOsc.frequency.value = 900;
+        this.turboGain = this.ctx.createGain();
+        this.turboGain.gain.value = 0;
+        this.turboOsc.connect(this.turboGain);
+        this.turboGain.connect(this.masterGain);
+        this.turboOsc.start();
+
+        // Ruído contínuo do Nitro
+        const nosSrc = this.ctx.createBufferSource();
+        nosSrc.buffer = this.noiseBuffer;
+        nosSrc.loop = true;
+        this.nosFilter = this.ctx.createBiquadFilter();
+        this.nosFilter.type = 'bandpass';
+        this.nosFilter.frequency.value = 650;
+        this.nosFilter.Q.value = 1.2;
+        this.nosGain = this.ctx.createGain();
+        this.nosGain.gain.value = 0;
+        nosSrc.connect(this.nosFilter);
+        this.nosFilter.connect(this.nosGain);
+        this.nosGain.connect(this.masterGain);
+        nosSrc.start();
+
+        // Ruído contínuo de Drift (pneu cantando)
+        const driftSrc = this.ctx.createBufferSource();
+        driftSrc.buffer = this.noiseBuffer;
+        driftSrc.loop = true;
+        this.driftFilter = this.ctx.createBiquadFilter();
+        this.driftFilter.type = 'bandpass';
+        this.driftFilter.frequency.value = 1450;
+        this.driftFilter.Q.value = 6.5;
+        this.driftGain = this.ctx.createGain();
+        this.driftGain.gain.value = 0;
+        driftSrc.connect(this.driftFilter);
+        this.driftFilter.connect(this.driftGain);
+        this.driftGain.connect(this.masterGain);
+        driftSrc.start();
+
+        this.ready = true;
+      }
+
+      setEnabled(on) {
+        if (!this.ready) return;
+        const now = this.ctx.currentTime;
+        this.masterGain.gain.setTargetAtTime(on ? 0.35 : 0, now, 0.05);
+      }
+
+      update(isDriving, rpmNorm, throttle, usingNos, isDrifting, isInfinite, kmh) {
+        if (!this.ready || !config.soundOn) return;
+        const now = this.ctx.currentTime;
+
+        if (!isDriving) {
+          this.engGain.gain.setTargetAtTime(0, now, 0.08);
+          this.turboGain.gain.setTargetAtTime(0, now, 0.08);
+          this.nosGain.gain.setTargetAtTime(0, now, 0.08);
+          this.driftGain.gain.setTargetAtTime(0, now, 0.08);
+          return;
+        }
+
+        // Frequência base do motor + harmônico
+        const baseFreq = isInfinite
+          ? 58 + Math.min(kmh * 0.22, 240)
+          : 48 + rpmNorm * 135;
+        this.engOsc1.frequency.setTargetAtTime(baseFreq, now, 0.04);
+        this.engOsc2.frequency.setTargetAtTime(baseFreq * 2.01, now, 0.04);
+        this.engFilter.frequency.setTargetAtTime(220 + rpmNorm * 1400 + (throttle ? 350 : 0), now, 0.05);
+        this.engGain.gain.setTargetAtTime(0.18 + (throttle ? 0.14 : 0.04), now, 0.05);
+
+        // Turbo spool (assobio agudo ao acelerar em alta)
+        const turboFreq = 1100 + rpmNorm * 2200 + (usingNos ? 800 : 0);
+        const turboVol = (throttle && rpmNorm > 0.35) ? (rpmNorm - 0.3) * 0.065 : 0;
+        this.turboOsc.frequency.setTargetAtTime(turboFreq, now, 0.06);
+        this.turboGain.gain.setTargetAtTime(turboVol, now, 0.08);
+
+        // Nitro
+        this.nosFilter.frequency.setTargetAtTime(usingNos ? 950 : 500, now, 0.08);
+        this.nosGain.gain.setTargetAtTime(usingNos ? 0.32 : 0, now, 0.06);
+
+        // Drift
+        this.driftFilter.frequency.setTargetAtTime(1350 + Math.sin(now * 24) * 180, now, 0.04);
+        this.driftGain.gain.setTargetAtTime(isDrifting ? 0.24 : 0, now, 0.05);
+      }
+
+      // Espirro do Turbo (Blow-off valve) ao trocar marcha ou soltar acelerador
+      playBlowOff() {
+        if (!this.ready || !config.soundOn) return;
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(2800, now);
+        filter.frequency.exponentialRampToValueAtTime(950, now + 0.22);
+        filter.Q.value = 3.0;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        src.start(now);
+        src.stop(now + 0.25);
+      }
+
+      // Impacto de colisão
+      playCrash() {
+        if (!this.ready || !config.soundOn) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(130, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.26);
+
+        const g1 = this.ctx.createGain();
+        g1.gain.setValueAtTime(0.55, now);
+        g1.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(g1); g1.connect(this.masterGain);
+        osc.start(now); osc.stop(now + 0.29);
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = 'lowpass';
+        flt.frequency.value = 1100;
+        const g2 = this.ctx.createGain();
+        g2.gain.setValueAtTime(0.35, now);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        src.connect(flt); flt.connect(g2); g2.connect(this.masterGain);
+        src.start(now); src.stop(now + 0.24);
+      }
+
+      // Som curto de ultrapassagem (Near Miss)
+      playNearMiss() {
+        if (!this.ready || !config.soundOn) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(1040, now + 0.14);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(g); g.connect(this.masterGain);
+        osc.start(now); osc.stop(now + 0.17);
+      }
+    }
+
+    const sound = new SoundEngine();
+    // Desbloqueia áudio no primeiro toque na tela (exigência de celulares)
+    const unlockAudio = () => { sound.init(); };
+    window.addEventListener('pointerdown', unlockAudio, { once: true });
+    window.addEventListener('keydown', unlockAudio, { once: true });
+
+    // ==========================================
+    // 3. DADOS DE CARROS E CIDADES
+    // ==========================================
     const GLB_SLOTS = {
       carro1: { nome: 'Carro 1 (.GLB)', url: './assets/carro1.glb' },
       carro2: { nome: 'Carro 2 (.GLB)', url: './assets/carro2.glb' },
@@ -503,69 +771,33 @@
 
     const CITIES = {
       tokyo: {
-        nome: 'Tóquio Neon',
-        sub: 'Chuva & Arranha-céus',
-        bg: 0x05060f,
-        fogDensity: 0.015,
-        ambient: 0x222a48,
-        keyColor: 0xdbe8ff,
-        roadColor: '#12131a',
-        lineColor: '#d9a404',
-        edgeColor: '#00d9ff',
-        wet: true,
-        groundColor: 0x080a12,
-        weather: 'rain',
+        nome: 'Tóquio Neon', sub: 'Chuva & Arranha-céus', bg: 0x05060f, fogDensity: 0.015,
+        ambient: 0x222a48, keyColor: 0xdbe8ff, roadColor: '#12131a', lineColor: '#d9a404',
+        edgeColor: '#00d9ff', wet: true, groundColor: 0x080a12, weather: 'rain',
         envColors: [0x00d9ff, 0xff0066, 0xffffff],
       },
       miami: {
-        nome: 'Miami Sunset',
-        sub: 'Pôr do Sol & Palmeiras',
-        bg: 0x240b36,
-        fogDensity: 0.011,
-        ambient: 0x5c2b5c,
-        keyColor: 0xff9a5a,
-        roadColor: '#1a1524',
-        lineColor: '#ff4da6',
-        edgeColor: '#00f0ff',
-        wet: true,
-        groundColor: 0x1c0d29,
-        weather: 'none',
+        nome: 'Miami Sunset', sub: 'Pôr do Sol & Palmeiras', bg: 0x240b36, fogDensity: 0.011,
+        ambient: 0x5c2b5c, keyColor: 0xff9a5a, roadColor: '#1a1524', lineColor: '#ff4da6',
+        edgeColor: '#00f0ff', wet: true, groundColor: 0x1c0d29, weather: 'none',
         envColors: [0xff6a00, 0xff0099, 0x00f0ff],
       },
       desert: {
-        nome: 'Canyon Route 66',
-        sub: 'Deserto & Rochas',
-        bg: 0x2a140c,
-        fogDensity: 0.01,
-        ambient: 0x593422,
-        keyColor: 0xffc178,
-        roadColor: '#23201e',
-        lineColor: '#f2b705',
-        edgeColor: '#d9d2c5',
-        wet: false,
-        groundColor: 0x4a2415,
-        weather: 'none',
+        nome: 'Canyon Route 66', sub: 'Deserto & Rochas', bg: 0x2a140c, fogDensity: 0.01,
+        ambient: 0x593422, keyColor: 0xffc178, roadColor: '#23201e', lineColor: '#f2b705',
+        edgeColor: '#d9d2c5', wet: false, groundColor: 0x4a2415, weather: 'none',
         envColors: [0xff8833, 0xffcc66, 0x663322],
       },
       alps: {
-        nome: 'Alpes Neve',
-        sub: 'Montanhas & Nevasca',
-        bg: 0x091322,
-        fogDensity: 0.013,
-        ambient: 0x385273,
-        keyColor: 0xe3f4ff,
-        roadColor: '#151b24',
-        lineColor: '#ffffff',
-        edgeColor: '#78d5ff',
-        wet: true,
-        groundColor: 0xbfd4e8,
-        weather: 'snow',
+        nome: 'Alpes Neve', sub: 'Montanhas & Nevasca', bg: 0x091322, fogDensity: 0.013,
+        ambient: 0x385273, keyColor: 0xe3f4ff, roadColor: '#151b24', lineColor: '#ffffff',
+        edgeColor: '#78d5ff', wet: true, groundColor: 0xbfd4e8, weather: 'snow',
         envColors: [0x78d5ff, 0xffffff, 0x2b588f],
       },
     };
 
     // ==========================================
-    // 2. CENA, CÂMERA, RENDERER E BLOOM
+    // 4. CENA, CÂMERA, RENDERER E BLOOM
     // ==========================================
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 260);
@@ -601,14 +833,15 @@
     scene.add(keyLight);
 
     // ==========================================
-    // 3. CONSTRUTOR DE CIDADES, PISTAS E CLIMA
+    // 5. CIDADES, PISTAS E CLIMA
     // ==========================================
     const worldGroup = new THREE.Group();
     scene.add(worldGroup);
 
     let roadTextures = { colorMap: null, roughnessMap: null };
-    let movingProps = []; // objetos que se movem no eixo Z com wrap modulo
-    let roadLimitX = 6.2;
+    let movingProps = [];
+    let roadLimitX = 6.8;
+    let currentLanes = [-6.0, -2.0, 2.0, 6.0];
     let weatherPoints = null;
     let weatherMode = 'none';
     const WORLD_SPAN = 288;
@@ -621,18 +854,11 @@
       const stripGeo = new THREE.PlaneGeometry(18, 1.6);
 
       const s1 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: colors[0], side: THREE.DoubleSide }));
-      s1.position.set(0, 6, -8);
-      envScene.add(s1);
-
+      s1.position.set(0, 6, -8); envScene.add(s1);
       const s2 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: colors[1], side: THREE.DoubleSide }));
-      s2.position.set(-8, 4, 2);
-      s2.rotation.y = Math.PI / 2;
-      envScene.add(s2);
-
+      s2.position.set(-8, 4, 2); s2.rotation.y = Math.PI / 2; envScene.add(s2);
       const s3 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: colors[2], side: THREE.DoubleSide }));
-      s3.position.set(8, 5, 0);
-      s3.rotation.y = -Math.PI / 2;
-      envScene.add(s3);
+      s3.position.set(8, 5, 0); s3.rotation.y = -Math.PI / 2; envScene.add(s3);
 
       if (scene.environment) scene.environment.dispose();
       scene.environment = pmrem.fromScene(envScene, 0.04).texture;
@@ -672,23 +898,21 @@
         cCtx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
       }
 
-      // Bordas
       cCtx.fillStyle = cityCfg.edgeColor;
       cCtx.fillRect(24, 0, 8, 512);
       cCtx.fillRect(480, 0, 8, 512);
 
-      // Faixas centrais
       cCtx.fillStyle = cityCfg.lineColor;
-      if (trackType === 'expressa') {
-        [135, 252, 370].forEach((x) => {
-          cCtx.fillRect(x, 45, 7, 150);
-          cCtx.fillRect(x, 300, 7, 150);
-        });
-      } else {
+      if (trackType === 'avenida') {
         cCtx.fillRect(248, 50, 6, 170);
         cCtx.fillRect(258, 50, 6, 170);
         cCtx.fillRect(248, 300, 6, 170);
         cCtx.fillRect(258, 300, 6, 170);
+      } else {
+        [135, 252, 370].forEach((x) => {
+          cCtx.fillRect(x, 45, 7, 150);
+          cCtx.fillRect(x, 300, 7, 150);
+        });
       }
 
       const colorMap = new THREE.CanvasTexture(cCanvas);
@@ -708,7 +932,7 @@
       weatherMode = mode;
       if (mode === 'none') return;
 
-      const count = mode === 'rain' ? 450 : 320;
+      const count = mode === 'rain' ? 420 : 300;
       const positions = new Float32Array(count * 3);
       for (let i = 0; i < count; i++) {
         positions[i * 3] = (Math.random() - 0.5) * 40;
@@ -728,10 +952,7 @@
     }
 
     function construirMundo() {
-      // Limpa mundo anterior
-      while (worldGroup.children.length > 0) {
-        worldGroup.remove(worldGroup.children[0]);
-      }
+      while (worldGroup.children.length > 0) worldGroup.remove(worldGroup.children[0]);
       movingProps = [];
 
       const cityCfg = CITIES[config.city] || CITIES.tokyo;
@@ -743,9 +964,9 @@
       keyLight.color.setHex(cityCfg.keyColor);
       atualizarAmbienteReflexo(cityCfg.envColors, cityCfg.bg);
 
-      // Largura da pista conforme tipo
       const roadWidth = trackType === 'avenida' ? 13 : 19;
-      roadLimitX = roadWidth / 2 - 2.3;
+      roadLimitX = roadWidth / 2 - 2.1;
+      currentLanes = trackType === 'avenida' ? [-3.1, 3.1] : [-6.6, -2.2, 2.2, 6.6];
 
       roadTextures = criarTexturasPista(cityCfg, trackType);
       const roadMat = new THREE.MeshStandardMaterial({
@@ -758,19 +979,14 @@
       road.rotation.x = -Math.PI / 2;
       worldGroup.add(road);
 
-      // Terreno lateral fora da pista
       const groundMat = new THREE.MeshStandardMaterial({ color: cityCfg.groundColor, roughness: 0.9, metalness: 0.05 });
       const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, WORLD_SPAN), groundMat);
       ground.rotation.x = -Math.PI / 2;
       ground.position.y = -0.04;
       worldGroup.add(ground);
 
-      // Sol retrô em Miami
       if (config.city === 'miami') {
-        const sun = new THREE.Mesh(
-          new THREE.CircleGeometry(28, 32),
-          new THREE.MeshBasicMaterial({ color: 0xff5533 })
-        );
+        const sun = new THREE.Mesh(new THREE.CircleGeometry(28, 32), new THREE.MeshBasicMaterial({ color: 0xff5533 }));
         sun.position.set(0, 24, 155);
         sun.rotation.y = Math.PI;
         worldGroup.add(sun);
@@ -778,15 +994,12 @@
 
       const sideOffset = roadWidth / 2 + 1.2;
 
-      // Túnel Neon (se escolhido)
       if (trackType === 'tunel') {
         const archMat = new THREE.MeshStandardMaterial({ color: 0x121521, metalness: 0.6, roughness: 0.4 });
         for (let i = 0; i < 18; i++) {
           const z = WORLD_MIN_Z + i * 16;
           const arch = new THREE.Group();
-          const neonCol = i % 2 === 0 ? 0x00f0ff : 0xff006e;
-          const neonMat = new THREE.MeshBasicMaterial({ color: neonCol });
-
+          const neonMat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x00f0ff : 0xff006e });
           const leftP = new THREE.Mesh(new THREE.BoxGeometry(0.6, 8, 1.2), archMat);
           leftP.position.set(-sideOffset, 4, 0);
           const rightP = new THREE.Mesh(new THREE.BoxGeometry(0.6, 8, 1.2), archMat);
@@ -795,7 +1008,6 @@
           topBeam.position.set(0, 8, 0);
           const topNeon = new THREE.Mesh(new THREE.BoxGeometry(sideOffset * 1.85, 0.22, 0.28), neonMat);
           topNeon.position.set(0, 7.55, 0);
-
           arch.add(leftP, rightP, topBeam, topNeon);
           arch.position.z = z;
           worldGroup.add(arch);
@@ -803,17 +1015,14 @@
         }
       }
 
-      // Elementos específicos de cada Cidade
       const posteMat = new THREE.MeshStandardMaterial({ color: 0x1a1d28, metalness: 0.7, roughness: 0.4 });
 
       for (let i = 0; i < 18; i++) {
         const z = WORLD_MIN_Z + i * 16;
-
         [-1, 1].forEach((side) => {
           const prop = new THREE.Group();
 
           if (config.city === 'tokyo') {
-            // Postes neon + Prédios altos
             if (trackType !== 'tunel') {
               const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 5.5, 0.2), posteMat);
               post.position.set(side * sideOffset, 2.75, 0);
@@ -824,7 +1033,6 @@
               bar.position.set(side * sideOffset, 3.9, 0);
               prop.add(post, bar);
             }
-
             const h = 14 + ((i * 7 + (side > 0 ? 5 : 0)) % 24);
             const w = 7 + (i % 4) * 1.5;
             const bld = new THREE.Mesh(
@@ -834,7 +1042,6 @@
             bld.position.set(side * (sideOffset + 6.5 + w / 2), h / 2, 0);
             prop.add(bld);
 
-            // Faixa luminosa no prédio
             const sign = new THREE.Mesh(
               new THREE.BoxGeometry(0.3, h * 0.65, 1.4),
               new THREE.MeshBasicMaterial({ color: (i + (side > 0 ? 1 : 0)) % 2 === 0 ? 0x00f0ff : 0xff0077 })
@@ -842,7 +1049,6 @@
             sign.position.set(side * (sideOffset + 6.3), h * 0.55, 0);
             prop.add(sign);
           } else if (config.city === 'miami') {
-            // Palmeiras + Postes Sunset
             const trunk = new THREE.Mesh(
               new THREE.CylinderGeometry(0.18, 0.3, 7.5, 6),
               new THREE.MeshStandardMaterial({ color: 0x3b242c, roughness: 0.9 })
@@ -869,7 +1075,6 @@
               prop.add(lamp);
             }
           } else if (config.city === 'desert') {
-            // Rochas Canyon + Cactos
             const rockH = 6 + ((i * 5 + (side > 0 ? 3 : 0)) % 14);
             const rock = new THREE.Mesh(
               new THREE.ConeGeometry(6 + (i % 4), rockH, 5),
@@ -885,7 +1090,6 @@
             cactus.position.set(side * (sideOffset + 2.4), 1.6, 3);
             prop.add(cactus);
           } else if (config.city === 'alps') {
-            // Pinheiros nevados + Picos de montanha
             const pine = new THREE.Group();
             const c1 = new THREE.Mesh(
               new THREE.ConeGeometry(1.8, 4.5, 6),
@@ -917,12 +1121,121 @@
       }
 
       criarClima(cityCfg.weather);
+      resetarTrafego();
       document.getElementById('cityBadge').textContent = cityCfg.nome;
       document.getElementById('citySub').textContent = cityCfg.sub;
     }
 
     // ==========================================
-    // 4. CARROS 3D (6 MODELOS PRONTOS + GLB)
+    // 6. SISTEMA DE TRÁFEGO (CARROS NPC)
+    // ==========================================
+    const trafficGroup = new THREE.Group();
+    scene.add(trafficGroup);
+    const trafficCars = [];
+    const NPC_COLORS = [0xe8ecf5, 0x2b3648, 0xd62828, 0x1d6fe8, 0xf2a900, 0x3b8f6e, 0x777b88];
+    const npcHeadMat = new THREE.MeshBasicMaterial({ color: 0xfff5d6 });
+    const npcTailMat = new THREE.MeshBasicMaterial({ color: 0xff1122 });
+    const npcGlassMat = new THREE.MeshStandardMaterial({ color: 0x0c1018, roughness: 0.15, metalness: 0.2 });
+    const npcTireMat = new THREE.MeshStandardMaterial({ color: 0x111216, roughness: 0.85 });
+
+    function criarCarroNPC(index) {
+      const g = new THREE.Group();
+      const isVan = index % 3 === 0;
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: NPC_COLORS[index % NPC_COLORS.length],
+        metalness: 0.5,
+        roughness: 0.35,
+      });
+
+      const bodyH = isVan ? 0.95 : 0.56;
+      const bodyL = isVan ? 4.8 : 4.2;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.86, bodyH, bodyL), bodyMat);
+      body.position.y = bodyH / 2 + 0.32;
+      g.add(body);
+
+      if (!isVan) {
+        const cab = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.52, 2.0), npcGlassMat);
+        cab.position.set(0, 1.12, -0.15);
+        g.add(cab);
+      } else {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.42, 1.2), npcGlassMat);
+        win.position.set(0, 1.18, 1.25);
+        g.add(win);
+      }
+
+      // Faróis e Lanternas
+      [-0.64, 0.64].forEach((x) => {
+        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.08), npcHeadMat);
+        hl.position.set(x, 0.64, bodyL / 2 + 0.02);
+        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.08), npcTailMat);
+        tl.position.set(x, 0.68, -bodyL / 2 - 0.02);
+        g.add(hl, tl);
+      });
+
+      // Rodas simples
+      [[-0.9, 0.34, 1.3], [0.9, 0.34, 1.3], [-0.9, 0.34, -1.3], [0.9, 0.34, -1.3]].forEach(([x, y, z]) => {
+        const w = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 12), npcTireMat);
+        w.rotation.z = Math.PI / 2;
+        w.position.set(x, y, z);
+        g.add(w);
+      });
+
+      return {
+        mesh: g,
+        laneIndex: 0,
+        speed: 18 + (index % 4) * 4,
+        passed: false,
+        length: bodyL,
+      };
+    }
+
+    for (let i = 0; i < 6; i++) {
+      const npc = criarCarroNPC(i);
+      trafficGroup.add(npc.mesh);
+      trafficCars.push(npc);
+    }
+
+    function reposicionarNPC(npc, minZ = 105, maxZ = 195) {
+      const lane = currentLanes[Math.floor(Math.random() * currentLanes.length)];
+      npc.mesh.position.x = lane;
+      npc.mesh.position.z = minZ + Math.random() * (maxZ - minZ);
+      npc.speed = 16 + Math.random() * 14;
+      npc.passed = false;
+    }
+
+    function resetarTrafego() {
+      trafficCars.forEach((npc, i) => {
+        const lane = currentLanes[i % currentLanes.length];
+        npc.mesh.position.x = lane;
+        npc.mesh.position.z = 38 + i * 28;
+        npc.speed = 16 + (i % 4) * 3.5;
+        npc.passed = false;
+      });
+      trafficGroup.visible = driving && config.trafficOn;
+    }
+
+    // Faíscas de colisão
+    const sparkParticles = [];
+    const sparkGeo = new THREE.BoxGeometry(0.12, 0.12, 0.35);
+    const sparkMat = new THREE.MeshBasicMaterial({ color: 0xffcc22 });
+
+    function spawnSparks(x, z) {
+      for (let i = 0; i < 16; i++) {
+        const s = new THREE.Mesh(sparkGeo, sparkMat);
+        s.position.set(x, 0.65, z);
+        s.userData = {
+          vx: (Math.random() - 0.5) * 14,
+          vy: 3 + Math.random() * 7,
+          vz: (Math.random() - 0.5) * 12,
+          life: 0.45,
+        };
+        scene.add(s);
+        sparkParticles.push(s);
+      }
+    }
+
+    // ==========================================
+    // 7. CARROS DO JOGADOR (6 PRONTOS + GLB)
     // ==========================================
     const carRoot = new THREE.Group();
     scene.add(carRoot);
@@ -935,10 +1248,7 @@
 
     const paintMaterial = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(config.paintColor),
-      metalness: 0.85,
-      roughness: 0.18,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
+      metalness: 0.85, roughness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.05,
     });
     const carbonMat = new THREE.MeshStandardMaterial({ color: 0x121318, metalness: 0.4, roughness: 0.35 });
     const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x06080f, metalness: 0.1, roughness: 0.05, clearcoat: 1.0 });
@@ -953,7 +1263,6 @@
       preta: new THREE.MeshStandardMaterial({ color: 0x161820, metalness: 0.65, roughness: 0.35 }),
     };
 
-    // Neon Underglow
     const neonLight = new THREE.PointLight(config.neonColor, 5.5, 7.5, 1.6);
     neonLight.position.set(0, 0.24, 0);
     carRoot.add(neonLight);
@@ -964,7 +1273,6 @@
     neonStrip.position.set(0, 0.18, 0);
     carRoot.add(neonStrip);
 
-    // Chamas do Nitro
     const nosFlames = [];
     const flameGeo = new THREE.ConeGeometry(0.12, 0.95, 8);
     flameGeo.rotateX(-Math.PI / 2);
@@ -1013,11 +1321,8 @@
 
     function construirCarroProcedural(type) {
       proceduralCarContainer.clear();
-      wheelSpins = [];
-      frontSteerPivots = [];
-      rimMeshes = [];
-      spoilerDucktail = null;
-      spoilerGT = null;
+      wheelSpins = []; frontSteerPivots = []; rimMeshes = [];
+      spoilerDucktail = null; spoilerGT = null;
 
       const chassi = new THREE.Group();
       proceduralCarContainer.add(chassi);
@@ -1025,8 +1330,7 @@
 
       const addBox = (w, h, d, mat, x, y, z, rx = 0) => {
         const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-        m.position.set(x, y, z);
-        m.rotation.x = rx;
+        m.position.set(x, y, z); m.rotation.x = rx;
         chassi.add(m);
         return m;
       };
@@ -1049,41 +1353,33 @@
         addBox(wide, 0.16, 0.35, carbonMat, 0, 0.38, -2.14);
         [-0.68, 0.68].forEach((x) => addBox(0.46, 0.12, 0.08, headlightMat, x, 0.72, 2.23));
         addBox(1.72, 0.11, 0.08, taillightMat, 0, 0.78, -2.23);
-        if (type === 'drift') {
-          wheelLayout.forEach((w) => (w.pos[0] *= 1.08));
-        }
+        if (type === 'drift') wheelLayout.forEach((w) => (w.pos[0] *= 1.08));
       } else if (type === 'muscle') {
-        // Muscle V8 clássico largo com blower no capô
         addBox(2.04, 0.62, 4.75, paintMaterial, 0, 0.65, 0);
         addBox(1.68, 0.54, 1.85, glassMat, 0, 1.18, -0.25);
         addBox(1.62, 0.1, 1.45, paintMaterial, 0, 1.46, -0.28);
-        // Supercharger (Blower) cromado saindo do capô
         addBox(0.55, 0.26, 0.78, chromeMat, 0, 1.08, 1.25);
         addBox(0.5, 0.14, 0.14, taillightMat, 0, 1.18, 1.65);
-        // Grade dianteira e para-choque
         addBox(1.92, 0.26, 0.1, carbonMat, 0, 0.68, 2.38);
         [-0.72, 0.72].forEach((x) => addBox(0.32, 0.16, 0.12, headlightMat, x, 0.68, 2.39));
         [-0.62, 0.62].forEach((x) => addBox(0.58, 0.14, 0.1, taillightMat, x, 0.72, -2.38));
         wheelR = 0.42; wheelW = 0.34;
         wheelLayout.forEach((w) => { w.pos[1] = 0.42; w.pos[0] *= 1.04; });
       } else if (type === 'hyper') {
-        // Superesportivo em cunha bem baixo
         addBox(2.12, 0.42, 4.55, paintMaterial, 0, 0.52, 0);
         addBox(1.9, 0.24, 1.75, paintMaterial, 0, 0.72, 1.28, 0.16);
         addBox(1.42, 0.4, 1.9, glassMat, 0, 0.94, 0.05);
-        addBox(1.25, 0.16, 1.35, carbonMat, 0, 0.82, -1.45, -0.1); // tampa do motor
+        addBox(1.25, 0.16, 1.35, carbonMat, 0, 0.82, -1.45, -0.1);
         addBox(2.18, 0.08, 0.55, carbonMat, 0, 0.28, 2.2);
         addBox(2.08, 0.22, 0.4, carbonMat, 0, 0.34, -2.22);
         [-0.74, 0.74].forEach((x) => addBox(0.45, 0.08, 0.22, headlightMat, x, 0.66, 2.18, 0.18));
         addBox(1.88, 0.07, 0.08, taillightMat, 0, 0.68, -2.28);
         wheelLayout.forEach((w) => (w.pos[0] *= 1.08));
       } else if (type === 'cyber') {
-        // SUV Futurista angular
         addBox(2.1, 0.76, 4.8, paintMaterial, 0, 0.84, 0);
         addBox(1.98, 0.58, 2.3, glassMat, 0, 1.48, -0.1, -0.06);
         addBox(1.96, 0.16, 1.55, paintMaterial, 0, 1.24, 1.48, 0.24);
         addBox(1.96, 0.18, 1.65, carbonMat, 0, 1.38, -1.52, -0.2);
-        // Barra LED frontal e traseira inteiriça
         addBox(2.02, 0.1, 0.1, headlightMat, 0, 1.12, 2.41);
         addBox(2.02, 0.1, 0.1, taillightMat, 0, 1.16, -2.41);
         wheelR = 0.48; wheelW = 0.36;
@@ -1094,13 +1390,12 @@
           { pos: [1.06, 0.48, -1.52], front: false },
         ];
       } else if (type === 'f1') {
-        // Fórmula de Rua (Open-Wheel)
-        addBox(0.85, 0.36, 4.75, paintMaterial, 0, 0.44, 0.1); // monocoque central
-        addBox(1.55, 0.32, 2.1, paintMaterial, 0, 0.44, -0.25); // sidepods
-        addBox(2.08, 0.08, 0.52, carbonMat, 0, 0.24, 2.38); // asa dianteira
-        addBox(0.55, 0.28, 0.8, glassMat, 0, 0.74, -0.15); // cockpit
-        addBox(0.32, 0.42, 0.85, paintMaterial, 0, 0.84, -0.78); // entrada de ar
-        addBox(0.18, 0.14, 0.08, taillightMat, 0, 0.46, -2.32); // luz de chuva F1
+        addBox(0.85, 0.36, 4.75, paintMaterial, 0, 0.44, 0.1);
+        addBox(1.55, 0.32, 2.1, paintMaterial, 0, 0.44, -0.25);
+        addBox(2.08, 0.08, 0.52, carbonMat, 0, 0.24, 2.38);
+        addBox(0.55, 0.28, 0.8, glassMat, 0, 0.74, -0.15);
+        addBox(0.32, 0.42, 0.85, paintMaterial, 0, 0.84, -0.78);
+        addBox(0.18, 0.14, 0.08, taillightMat, 0, 0.46, -2.32);
         wheelR = 0.4; wheelW = 0.42;
         wheelLayout = [
           { pos: [-1.05, 0.4, 1.65], front: true },
@@ -1110,10 +1405,8 @@
         ];
       }
 
-      // Aerofólios comuns (ajustados para o modelo)
       const spoilerY = type === 'cyber' ? 1.48 : type === 'hyper' ? 0.82 : 0.98;
       const spoilerZ = type === 'muscle' || type === 'cyber' ? -2.26 : -2.08;
-
       spoilerDucktail = addBox(1.82, 0.18, 0.28, paintMaterial, 0, spoilerY, spoilerZ, 0.45);
 
       spoilerGT = new THREE.Group();
@@ -1136,7 +1429,6 @@
       criarRodas(wheelLayout, wheelR, wheelW);
     }
 
-    // Fumaça de Drift
     const smokeParticles = [];
     const smokeGeo = new THREE.SphereGeometry(0.22, 6, 6);
     const smokeMat = new THREE.MeshBasicMaterial({ color: 0xcfd6e6, transparent: true, opacity: 0.45 });
@@ -1150,7 +1442,7 @@
     }
 
     // ==========================================
-    // 5. CARREGADOR .GLB
+    // 8. CARREGADOR .GLB E TUNAGEM
     // ==========================================
     const gltfLoader = new GLTFLoader();
     const dracoLoader = new DRACOLoader();
@@ -1227,9 +1519,6 @@
       });
     }
 
-    // ==========================================
-    // 6. MOTOR DE TUNAGEM
-    // ==========================================
     function aplicarTunagem() {
       paintMaterial.color.set(config.paintColor);
       if (config.finish === 'metalico') {
@@ -1239,7 +1528,6 @@
       } else if (config.finish === 'cromado') {
         paintMaterial.metalness = 1.0; paintMaterial.roughness = 0.05; paintMaterial.clearcoat = 1.0;
       }
-
       customPaintMeshes.forEach((m) => (m.material = paintMaterial));
 
       neonLight.visible = config.neonOn;
@@ -1261,12 +1549,45 @@
     }
 
     // ==========================================
-    // 7. CONTROLES E MODO VELOCIDADE INFINITA
+    // 9. CONTROLES, HUD E EVENTOS
     // ==========================================
     const input = { left: false, right: false, gas: false, drift: false, nos: false };
     let driving = false;
     let camMode = 'chase';
-    const driveState = { speed: 0, x: 0, yaw: 0, nos: 100, smokeTimer: 0 };
+    const driveState = {
+      speed: 0, x: 0, yaw: 0, nos: 100, smokeTimer: 0,
+      gear: 1, prevGas: false, crashCooldown: 0, crashShake: 0,
+    };
+
+    const hudToast = document.getElementById('hudToast');
+    let toastTimer = null;
+    function mostrarToast(texto, isCrash = false) {
+      hudToast.textContent = texto;
+      hudToast.classList.toggle('crash', isCrash);
+      hudToast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => hudToast.classList.remove('show'), 900);
+    }
+
+    function atualizarUISom() {
+      const btn = document.getElementById('btnSound');
+      btn.textContent = config.soundOn ? '🔊 Som' : '🔇 Mudo';
+      btn.classList.toggle('snd-on', config.soundOn);
+      sound.setEnabled(config.soundOn);
+      salvarConfig();
+    }
+
+    function atualizarUITrafego() {
+      const btn = document.getElementById('btnTrafficPanel');
+      const desc = document.getElementById('trafficDesc');
+      btn.classList.toggle('selected', config.trafficOn);
+      btn.textContent = config.trafficOn
+        ? '🚗 Tráfego: LIGADO (Raspão recarrega Nitro)'
+        : '🚗 Tráfego: DESLIGADO (Pista Livre)';
+      desc.textContent = config.trafficOn ? 'Ativado' : 'Pista Livre';
+      trafficGroup.visible = driving && config.trafficOn;
+      salvarConfig();
+    }
 
     function atualizarUIInfinita() {
       const on = !!config.infiniteSpeed;
@@ -1275,9 +1596,11 @@
       const infDesc = document.getElementById('infDesc');
       const machBadge = document.getElementById('machBadge');
 
-      btnTop.textContent = on ? '∞ Vel: ON' : '∞ Vel: OFF';
+      btnTop.textContent = on ? '∞ ON' : '∞ Vel';
       btnTop.classList.toggle('inf-on', on);
-      btnPanel.textContent = on ? '⚡ Velocidade Infinita ATIVADA (Toque para desligar)' : 'Ativar Velocidade Infinita (Sem Limite + Nitro ∞)';
+      btnPanel.textContent = on
+        ? '⚡ Velocidade Infinita ATIVADA (Toque para desligar)'
+        : 'Ativar Velocidade Infinita (Sem Limite + Nitro ∞)';
       btnPanel.classList.toggle('gold-selected', on);
       infDesc.textContent = on ? 'Sem Limite + Nitro ∞' : 'Limite Normal';
       machBadge.style.display = on ? 'block' : 'none';
@@ -1286,7 +1609,7 @@
 
     function bindTouchBtn(id, key) {
       const el = document.getElementById(id);
-      const down = (e) => { e.preventDefault(); input[key] = true; el.classList.add('pressed'); };
+      const down = (e) => { e.preventDefault(); sound.init(); input[key] = true; el.classList.add('pressed'); };
       const up = (e) => { e.preventDefault(); input[key] = false; el.classList.remove('pressed'); };
       el.addEventListener('pointerdown', down);
       el.addEventListener('pointerup', up);
@@ -1314,9 +1637,6 @@
       if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.nos = false;
     });
 
-    // ==========================================
-    // 8. EVENTOS DA INTERFACE
-    // ==========================================
     const panel = document.getElementById('panel');
     const driveHud = document.getElementById('driveHud');
     const warpOverlay = document.getElementById('warpOverlay');
@@ -1324,9 +1644,9 @@
     const btnDrive = document.getElementById('btnDrive');
     const btnCam = document.getElementById('btnCam');
     const speedValEl = document.getElementById('speedVal');
+    const gearBadgeEl = document.getElementById('gearBadge');
     const nosFillEl = document.getElementById('nosFill');
 
-    // Abas
     document.querySelectorAll('.tab-btn').forEach((tab) => {
       tab.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach((t) => t.classList.remove('active'));
@@ -1341,6 +1661,17 @@
       btnMenu.classList.toggle('active');
     });
 
+    document.getElementById('btnSound').addEventListener('click', () => {
+      sound.init();
+      config.soundOn = !config.soundOn;
+      atualizarUISom();
+    });
+
+    document.getElementById('btnTrafficPanel').addEventListener('click', () => {
+      config.trafficOn = !config.trafficOn;
+      atualizarUITrafego();
+    });
+
     const toggleInfinite = () => {
       config.infiniteSpeed = !config.infiniteSpeed;
       atualizarUIInfinita();
@@ -1349,16 +1680,19 @@
     document.getElementById('btnInfPanel').addEventListener('click', toggleInfinite);
 
     btnDrive.addEventListener('click', () => {
+      sound.init();
       driving = !driving;
       btnDrive.classList.toggle('active', driving);
-      btnDrive.textContent = driving ? 'Garagem' : 'Modo Pista';
+      btnDrive.textContent = driving ? 'Garagem' : 'Pista';
       driveHud.classList.toggle('active', driving);
       btnCam.style.display = driving ? 'inline-block' : 'none';
       controls.enabled = !driving;
+      trafficGroup.visible = driving && config.trafficOn;
 
       if (driving) {
         panel.classList.add('hidden');
         btnMenu.classList.remove('active');
+        resetarTrafego();
       } else {
         driveState.speed = 0; driveState.x = 0; driveState.yaw = 0;
         carRoot.position.set(0, 0, 0);
@@ -1377,7 +1711,6 @@
       btnCam.textContent = camMode === 'chase' ? 'Câmera: 3ª' : 'Câmera: Capô';
     });
 
-    // Seleção de Carros
     document.querySelectorAll('#builtInCars .opt-btn, #glbCars .opt-btn').forEach((btn) => {
       btn.addEventListener('click', () => selecionarCarro(btn.dataset.car));
     });
@@ -1393,7 +1726,6 @@
       carregarModeloGLB(URL.createObjectURL(file), file.name.slice(0, 14), 'custom');
     });
 
-    // Seleção de Cidades e Pistas
     document.querySelectorAll('#cityGroup .opt-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#cityGroup .opt-btn').forEach((b) => b.classList.remove('selected'));
@@ -1414,7 +1746,6 @@
       });
     });
 
-    // Tunagem
     const paintPicker = document.getElementById('paintPicker');
     const corHex = document.getElementById('corHex');
     const neonPicker = document.getElementById('neonPicker');
@@ -1487,7 +1818,7 @@
       aplicarTunagem();
     });
 
-    // Inicialização
+    // Sincronização inicial
     paintPicker.value = config.paintColor;
     corHex.textContent = config.paintColor;
     neonPicker.value = config.neonColor;
@@ -1503,9 +1834,11 @@
     construirMundo();
     selecionarCarro(config.carId || 'jdm');
     atualizarUIInfinita();
+    atualizarUITrafego();
+    atualizarUISom();
 
     // ==========================================
-    // 9. LOOP PRINCIPAL (FÍSICA + VELOCIDADE INFINITA)
+    // 10. LOOP PRINCIPAL
     // ==========================================
     const clock = new THREE.Clock();
 
@@ -1515,9 +1848,9 @@
 
       if (driving) {
         const inf = !!config.infiniteSpeed;
+        const throttle = input.gas || (input.nos && (inf || driveState.nos > 1));
         const usingNos = input.nos && (inf || driveState.nos > 1) && (driveState.speed > 4 || inf);
 
-        // Aceleração normal vs infinita (escala progressiva sem teto)
         let accel = 25;
         if (inf) {
           accel = usingNos ? (75 + driveState.speed * 0.45) : (35 + driveState.speed * 0.14);
@@ -1525,7 +1858,7 @@
           accel = usingNos ? 48 : 25;
         }
 
-        if (input.gas || usingNos) {
+        if (throttle) {
           driveState.speed += accel * dt;
         } else {
           driveState.speed -= (14 + driveState.speed * 0.08) * dt;
@@ -1536,18 +1869,46 @@
         }
 
         if (!inf) {
-          const maxSpeed = usingNos ? 95 : 68; // ~342 km/h com nitro
+          const maxSpeed = usingNos ? 95 : 68;
           driveState.speed = THREE.MathUtils.clamp(driveState.speed, 0, maxSpeed);
         } else {
           driveState.speed = Math.max(0, driveState.speed);
         }
+
+        // Marchas e RPM simulados (dispara espirro do turbo ao trocar marcha ou soltar o pé)
+        const kmh = driveState.speed * 3.6;
+        const gearLimits = [55, 105, 160, 215, 275, 360];
+        let newGear = 6;
+        let rpmNorm = 0.85;
+        if (inf && kmh > 360) {
+          newGear = 7; // Overdrive / ∞
+          rpmNorm = 0.95;
+        } else {
+          for (let g = 0; g < gearLimits.length; g++) {
+            if (kmh <= gearLimits[g]) {
+              newGear = g + 1;
+              const prev = g === 0 ? 0 : gearLimits[g - 1] * 0.65;
+              rpmNorm = THREE.MathUtils.clamp((kmh - prev) / (gearLimits[g] - prev), 0.1, 1.0);
+              break;
+            }
+          }
+        }
+        if (newGear > driveState.gear && throttle && kmh > 45) {
+          sound.playBlowOff();
+        }
+        if (driveState.prevGas && !throttle && kmh > 85) {
+          sound.playBlowOff();
+        }
+        driveState.gear = newGear;
+        driveState.prevGas = throttle;
+        gearBadgeEl.textContent = newGear === 7 ? '∞' : `${newGear}ª`;
 
         // Direção e Drift
         const steerInput = (input.left ? 1 : 0) - (input.right ? 1 : 0);
         const speedFactor = Math.min(driveState.speed / 15, 1);
         const isDrifting = input.drift && driveState.speed > 14 && steerInput !== 0;
 
-        const lateralSpeed = (isDrifting ? 12.2 : 9.2) * steerInput * speedFactor;
+        const lateralSpeed = (isDrifting ? 12.2 : 9.4) * steerInput * speedFactor;
         driveState.x = THREE.MathUtils.clamp(driveState.x + lateralSpeed * dt, -roadLimitX, roadLimitX);
 
         const targetYaw = steerInput * (isDrifting ? 0.35 : 0.12) * speedFactor;
@@ -1586,7 +1947,10 @@
           }
         }
 
-        // Movimento da pista e cenário (com modulo para não quebrar em velocidades extremas)
+        // Atualiza Áudio do Motor / Turbo / Nitro / Drift
+        sound.update(true, rpmNorm, throttle, usingNos, isDrifting, inf, kmh);
+
+        // Movimento da pista e cenário
         const roadStep = driveState.speed * dt;
         if (roadTextures.colorMap) {
           roadTextures.colorMap.offset.y = (roadTextures.colorMap.offset.y - roadStep * 0.1) % 1;
@@ -1599,29 +1963,68 @@
           p.position.z = WORLD_MIN_Z + rel;
         }
 
-        // Câmera Dinâmica + Hipervelocidade (FOV travado no máximo em 100°)
-        const kmh = driveState.speed * 3.6;
+        // Atualiza Tráfego de Carros (NPCs)
+        if (driveState.crashCooldown > 0) driveState.crashCooldown -= dt;
+        if (driveState.crashShake > 0) driveState.crashShake = Math.max(0, driveState.crashShake - dt * 2.5);
+
+        if (config.trafficOn) {
+          for (let i = 0; i < trafficCars.length; i++) {
+            const npc = trafficCars[i];
+            const relStep = (driveState.speed - npc.speed) * dt;
+            npc.mesh.position.z -= relStep;
+
+            const dx = Math.abs(npc.mesh.position.x - carRoot.position.x);
+            const dz = Math.abs(npc.mesh.position.z);
+
+            // Colisão
+            if (driveState.crashCooldown <= 0 && dx < 1.75 && dz < (npc.length * 0.5 + 1.85)) {
+              driveState.crashCooldown = 0.85;
+              driveState.crashShake = 0.45;
+              driveState.speed *= 0.38;
+              spawnSparks((carRoot.position.x + npc.mesh.position.x) * 0.5, 1.8);
+              sound.playCrash();
+              mostrarToast('IMPACTO!', true);
+              // Afasta levemente o NPC para não travar
+              npc.mesh.position.z += 12;
+            }
+            // Raspão (Near Miss) ao ultrapassar perto em alta velocidade
+            else if (!npc.passed && npc.mesh.position.z < -2.5) {
+              npc.passed = true;
+              if (dx < 3.2 && kmh > 110) {
+                driveState.nos = Math.min(100, driveState.nos + 15);
+                sound.playNearMiss();
+                mostrarToast('RASPÃO! +NITRO', false);
+              }
+            }
+
+            // Recicla carro que ficou para trás ou muito à frente
+            if (npc.mesh.position.z < -30 || npc.mesh.position.z > 220) {
+              reposicionarNPC(npc, 115, 200);
+            }
+          }
+        }
+
+        // Câmera Dinâmica + Hipervelocidade + Tremor de Impacto
         const speedNorm = Math.min(kmh / 320, 1.6);
         const targetFov = Math.min(100, 50 + speedNorm * 24 + (usingNos ? 8 : 0));
         camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, dt * 6);
         camera.updateProjectionMatrix();
 
-        // Efeito visual de hipervelocidade acima de 320 km/h
         const warpIntensity = kmh > 320 ? Math.min((kmh - 320) / 500, 0.95) : 0;
         warpOverlay.style.opacity = warpIntensity.toFixed(2);
-        const shake = kmh > 400 ? (Math.random() - 0.5) * Math.min((kmh - 400) / 2500, 0.12) : 0;
+        const speedShake = kmh > 400 ? Math.min((kmh - 400) / 2500, 0.12) : 0;
+        const totalShake = (Math.random() - 0.5) * (speedShake + driveState.crashShake);
 
         if (camMode === 'chase') {
-          camera.position.x = THREE.MathUtils.lerp(camera.position.x, carRoot.position.x * 0.82, dt * 7) + shake;
-          camera.position.y = THREE.MathUtils.lerp(camera.position.y, 2.05, dt * 6) + shake * 0.5;
+          camera.position.x = THREE.MathUtils.lerp(camera.position.x, carRoot.position.x * 0.82, dt * 7) + totalShake;
+          camera.position.y = THREE.MathUtils.lerp(camera.position.y, 2.05, dt * 6) + totalShake * 0.5;
           camera.position.z = THREE.MathUtils.lerp(camera.position.z, -5.6, dt * 6);
           camera.lookAt(carRoot.position.x * 0.6, 0.9, 8);
         } else {
-          camera.position.set(carRoot.position.x + shake * 0.5, 1.32, 0.8);
+          camera.position.set(carRoot.position.x + totalShake * 0.5, 1.32, 0.8);
           camera.lookAt(carRoot.position.x + driveState.yaw * 6, 1.05, 18);
         }
 
-        // Atualiza Velocímetro (muda de cor em velocidades absurdas)
         const kmhRound = Math.round(kmh);
         speedValEl.textContent = kmhRound.toLocaleString('pt-BR');
         if (kmhRound >= 1235) {
@@ -1640,10 +2043,11 @@
 
         nosFillEl.style.width = `${driveState.nos}%`;
       } else {
+        sound.update(false, 0, false, false, false, false, 0);
         controls.update();
       }
 
-      // Clima (chuva ou neve)
+      // Clima
       if (weatherPoints) {
         const pos = weatherPoints.geometry.attributes.position.array;
         const fallSpeed = weatherMode === 'rain' ? 28 : 3.2;
@@ -1669,6 +2073,20 @@
           scene.remove(p);
           p.material.dispose();
           smokeParticles.splice(i, 1);
+        }
+      }
+
+      // Faíscas de Colisão
+      for (let i = sparkParticles.length - 1; i >= 0; i--) {
+        const s = sparkParticles[i];
+        s.userData.life -= dt;
+        s.position.x += s.userData.vx * dt;
+        s.position.y += s.userData.vy * dt;
+        s.position.z += s.userData.vz * dt;
+        s.userData.vy -= 18 * dt;
+        if (s.userData.life <= 0) {
+          scene.remove(s);
+          sparkParticles.splice(i, 1);
         }
       }
 

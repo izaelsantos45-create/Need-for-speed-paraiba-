@@ -1,0 +1,7 @@
+Coloque seus modelos 3D baixados (formato .glb) nesta pasta com os nomes:
+- carro1.glb
+- carro2.glb
+- carro3.glb
+
+Depois selecione "Carro 1", "Carro 2" ou "Carro 3" na aba Carros do jogo.
+Se algum modelo vier virado, toque em "Girar 90°".
